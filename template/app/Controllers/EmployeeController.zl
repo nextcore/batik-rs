@@ -1,0 +1,21 @@
+// app/Controllers/EmployeeController.zl — HRM & Data Karyawan
+
+// GET /api/data/employees
+on "get:/api/data/employees" (req) {
+    return Model.all("employees")
+}
+
+// POST /api/data/employees
+on "post:/api/data/employees" (req) {
+    var err = req.validate("full_name:required")
+    if err != "" { return req.error("Nama karyawan wajib diisi") }
+    
+    return Model.create("employees", req.all())
+}
+
+// DELETE /api/data/employees
+on "delete:/api/data/employees" (req) {
+    var id = req.all()
+    var spec = "employees:" + id
+    return Model.delete(spec)
+}

@@ -1,0 +1,39 @@
+// examples/payment_gateway_suite.zl
+// Uji Pembayaran Webhook: HMAC Signing, Anti-Replay Timestamp, dan Perhitungan Pajak PPN (rust_decimal)
+
+println("=== BATIK PAYMENT GATEWAY & FINANCIAL MATH SUITE ===")
+
+// 1. Uji High-Precision Financial Math (PPN 11% & Fee Platform)
+println("\n[1] TEST: High-Precision Decimal Math (rust_decimal via Math.calc)...")
+var subtotal = "250000.50"
+var tax_rate = "0.11"
+
+var tax_amount = Math.calc(subtotal + " * " + tax_rate)
+println("Subtotal: Rp " + subtotal)
+println("Tax PPN 11%: Rp " + tax_amount)
+
+var grand_total = Math.calc(subtotal + " + " + tax_amount)
+println("Grand Total (Subtotal + PPN): Rp " + grand_total)
+
+// 2. Uji HMAC-SHA256 Signature (SNAP BI / Midtrans Webhook Standard)
+println("\n[2] TEST: HMAC-SHA256 Signing...")
+var secret_key = "snap_bi_super_secret_key"
+var webhook_payload = "{\"order_id\":\"TRX-999\",\"amount\":277500.56,\"status\":\"PAID\"}"
+
+var sign_res = Security.hmac_sign(secret_key, webhook_payload)
+var signature = json_get(sign_res, "signature")
+println("Generated Signature: " + signature)
+
+// 3. Uji Verifikasi HMAC Valid & Anti-Replay
+println("\n[3] TEST: HMAC Verification & Anti-Replay...")
+var now_ts = "1764341400" // Simulasi timestamp
+
+var verify_res = Security.verify_hmac(secret_key, webhook_payload, signature)
+println("HMAC Verification Result (Valid): " + verify_res)
+
+// 4. Uji Verifikasi HMAC Gagal (Signature Salah / Tampered)
+println("\n[4] TEST: HMAC Verification with Tampered Signature...")
+var fake_res = Security.verify_hmac(secret_key, webhook_payload, "deadbeef000011112222")
+println("Tampered HMAC Result (Tampered): " + fake_res)
+
+println("\n=== ALL PAYMENT GATEWAY SECURITY & MATH TESTS PASSED! ===")

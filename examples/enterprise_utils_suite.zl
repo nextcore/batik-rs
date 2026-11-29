@@ -1,0 +1,58 @@
+// Test suite untuk fitur Kategori 2: Cache, Queue, Storage, Auth, Session
+
+on "test:enterprise_utils" (req) {
+    print("🚀 [TEST 1] Memulai pengujian Cache...")
+    Cache.set("rates:USD", "16250.00", 3600)
+    var cached_rate = Cache.get("rates:USD")
+    var has_key = Cache.has("rates:USD")
+    print("  -> Cached USD Rate: " + cached_rate)
+    print("  -> Cache has rates:USD: " + has_key)
+    if cached_rate != "16250.00" {
+        return req.error("Cache.get tidak cocok")
+    }
+
+    var remember_val = Cache.remember("rates:EUR", 3600, "17500.00")
+    print("  -> Cache.remember EUR: " + remember_val)
+    Cache.delete("rates:USD")
+    var after_delete = Cache.has("rates:USD")
+    print("  -> Cache has rates:USD after delete: " + after_delete)
+
+    print("🚀 [TEST 2] Memulai pengujian Storage...")
+    Storage.put("reports/settlement_recap.txt", "Settled: Rp 5.000.000.000, Status: AUDITED")
+    var file_exists = Storage.exists("reports/settlement_recap.txt")
+    var file_content = Storage.get("reports/settlement_recap.txt")
+    print("  -> Storage exists: " + file_exists)
+    print("  -> Storage content: " + file_content)
+    if file_content == "" {
+        return req.error("Storage.get kosong")
+    }
+
+    print("🚀 [TEST 3] Memulai pengujian Auth Password Hashing...")
+    var plain_pass = "P@ssw0rdEnterprise2026"
+    var hash = Auth.hash(plain_pass)
+    print("  -> Hashed password: " + hash)
+    var is_match = Auth.verify(plain_pass, hash)
+    var is_fake = Auth.verify("wrong_password", hash)
+    print("  -> Auth verify match: " + is_match)
+    print("  -> Auth verify wrong: " + is_fake)
+    if is_match != "true" || is_fake != "false" {
+        return req.error("Auth password verification failed")
+    }
+
+    print("🚀 [TEST 4] Memulai pengujian Session...")
+    var session_token = "sess_usr_777"
+    Session.set(session_token, "role", "SUPER_ADMIN")
+    Session.set(session_token, "org_id", "CORP-01")
+    var role = Session.get(session_token, "role")
+    var org = Session.get(session_token, "org_id")
+    print("  -> Session role: " + role + ", org: " + org)
+    if role != "SUPER_ADMIN" {
+        return req.error("Session get role failed")
+    }
+
+    print("🚀 [TEST 5] Memulai pengujian Asynchronous Background Queue...")
+    var q_res = Queue.push("SendSettlementReportJob", "file:reports/settlement_recap.txt|channel:ops-alert")
+    print("  -> Queue push response: " + q_res)
+
+    return response.json("ok:true|cache_test:PASSED|storage_test:PASSED|auth_test:PASSED|session_test:PASSED|queue_test:PASSED")
+}

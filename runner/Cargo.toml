@@ -1,0 +1,9 @@
+[package]
+name = "batik-rust"
+version = "0.1.0"
+edition = "2021"
+
+# Pure runner orchestrator: ZERO heavy dependencies!
+# Tidak butuh sqlx, tokio, axum, crypto, dsb. Semuanya sudah pre-compiled di libpakem.so!
+[dependencies]
+# Standard library only!

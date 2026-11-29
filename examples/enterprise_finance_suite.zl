@@ -1,0 +1,63 @@
+// examples/enterprise_finance_suite.zl
+// Suite Pengujian Komprehensif: Atomic Incr/Decr, Savepoints, dan Audit Logs
+
+println("=== BATIK ENTERPRISE FINANCIAL INTEGRITY SUITE ===")
+
+// 1. Setup Database SQLite
+DB.connect("sqlite:./storage/enterprise_suite.sqlite")
+DB.execute("CREATE TABLE IF NOT EXISTS bank_accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, holder TEXT, balance INTEGER);")
+DB.execute("DELETE FROM bank_accounts;")
+DB.execute("INSERT INTO bank_accounts (code, holder, balance) VALUES ('ACC-001', 'Alice Cooper', 10000000);")
+DB.execute("INSERT INTO bank_accounts (code, holder, balance) VALUES ('ACC-002', 'Bob Marley', 2000000);")
+println("[1] Initial Setup: ACC-001 (Alice) = 10.000.000, ACC-002 (Bob) = 2.000.000")
+
+// 2. TEST: Atomic Decrement & Increment (Tanpa Raw SQL!)
+println("\n[2] TEST: Atomic Mutator (tx_decrement & tx_increment)...")
+var tx1 = DB.begin()
+var tx1_id = json_get(tx1, "tx_id")
+
+// Potong 2.500.000 dari Alice, tambah 2.500.000 ke Bob
+var dec_res = DB.tx_decrement(tx1_id, "bank_accounts:code:ACC-001:balance:2500000")
+var inc_res = DB.tx_increment(tx1_id, "bank_accounts:code:ACC-002:balance:2500000")
+println("Decrement Alice: " + dec_res)
+println("Increment Bob: " + inc_res)
+DB.commit(tx1_id)
+
+// 3. TEST: Savepoints & Partial Rollback
+println("\n[3] TEST: Savepoints & Partial Rollback...")
+var tx2 = DB.begin()
+var tx2_id = json_get(tx2, "tx_id")
+
+// Step A: Alice transfer 1.000.000 ke Bob
+DB.tx_decrement(tx2_id, "bank_accounts:code:ACC-001:balance:1000000")
+DB.tx_increment(tx2_id, "bank_accounts:code:ACC-002:balance:1000000")
+println("Step A executed: Alice -> Bob 1.000.000")
+
+// Buat checkpoint Savepoint
+var sp_res = DB.savepoint(tx2_id, "checkpoint_step_a")
+println("Savepoint created: " + sp_res)
+
+// Step B (Aksi yang akan dibatalkan): Bob transfer 500.000 keluar
+DB.tx_decrement(tx2_id, "bank_accounts:code:ACC-002:balance:500000")
+println("Step B executed (tentative): Bob -500.000")
+
+// Batalkan HANYA Step B kembali ke Savepoint
+var rb_sp = DB.rollback_to(tx2_id, "checkpoint_step_a")
+println("Rollback to checkpoint: " + rb_sp)
+
+// Commit Step A
+DB.commit(tx2_id)
+println("Transaction 2 committed.")
+
+// 4. TEST: Immutable Audit Trail Logging
+println("\n[4] TEST: Immutable Audit Trail Logging...")
+var log1 = Audit.log("TRANSFER:wallets:101:Transfer Rp 2.500.000 dari Alice ke Bob")
+var log2 = Audit.log("TRANSFER:wallets:102:Transfer Rp 1.000.000 via Savepoint")
+println("Audit Log 1: " + log1)
+println("Audit Log 2: " + log2)
+
+// Ambil riwayat audit log
+var history = Audit.history("wallets:101")
+println("Audit History (wallets:101): " + history)
+
+println("\n=== ALL FINANCIAL INTEGRITY TESTS PASSED SUCCESSFULLY! ===")

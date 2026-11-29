@@ -1,0 +1,8 @@
+// app/Controllers/ReportingController.zl — Struk Thermal ESC/POS
+
+// POST /api/rpc/print_receipt
+on "post:/api/rpc/print_receipt" (req) {
+    var raw_content = req.all()
+    var receipt_text = "Struk Pembelian:\n" + raw_content + "\nPajak PB1 10% Included\nStatus: LUNAS"
+    return pakem.escpos.generate(receipt_text)
+}

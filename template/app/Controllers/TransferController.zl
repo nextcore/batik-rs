@@ -1,0 +1,46 @@
+// app/Controllers/TransferController.zl — Enterprise Financial Transfer Controller
+
+// Inisialisasi Database Finansial & Tabel Akun
+var db_init = DB.connect("sqlite:///home/max/Documents/projects/local/machin-lab/batik/laravel_app/storage/enterprise_finance.sqlite")
+var ddl_accounts = DB.execute("CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, name TEXT, balance NUMERIC);")
+var ddl_journals = DB.execute("CREATE TABLE IF NOT EXISTS journal_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, ref_no TEXT UNIQUE, from_acc TEXT, to_acc TEXT, amount NUMERIC, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);")
+
+// Seed akun default jika belum ada
+var seed_a = DB.execute("INSERT OR IGNORE INTO accounts (id, code, name, balance) VALUES (1, 'ACC-001', 'Kas Operasional', 100000000);")
+var seed_b = DB.execute("INSERT OR IGNORE INTO accounts (id, code, name, balance) VALUES (2, 'ACC-002', 'Rekening Penampung', 50000000);")
+
+// Endpoint Informasi Saldo Akun Finansial
+on "get:/api/v1/finance/accounts" (req) {
+    return Model.all("accounts")
+}
+
+// Endpoint Transfer Dana ACID Atomik
+on "post:/api/v1/finance/transfer" (req) {
+    var err = req.validate("from_acc:required|to_acc:required|amount:min:1000|ref_no:required")
+    if err != "" { return req.error(err) }
+
+    var from_acc = req.input("from_acc")
+    var to_acc = req.input("to_acc")
+    var amount = req.input("amount")
+    var ref_no = req.input("ref_no")
+
+    // 1. Mulai transaksi ACID
+    var tx = DB.begin()
+    var tx_id = json_get(tx, "tx_id")
+
+    // 2. Mutasi Debit & Kredit Atomik
+    var dec_res = DB.tx_decrement(tx_id, "accounts:code:" + from_acc + ":balance:" + amount)
+    var inc_res = DB.tx_increment(tx_id, "accounts:code:" + to_acc + ":balance:" + amount)
+
+    // 3. Catat entri jurnal transaksi
+    var sql_journal = "INSERT INTO journal_entries (ref_no, from_acc, to_acc, amount) VALUES ('" + ref_no + "', '" + from_acc + "', '" + to_acc + "', " + amount + ");"
+    DB.tx_execute(tx_id, sql_journal)
+
+    // 4. Catat Audit Trail Finansial
+    Audit.record("TRANSFER", "accounts", from_acc, "Transfer Rp " + amount + " to " + to_acc + " ref:" + ref_no)
+
+    // 5. Commit Transaksi
+    DB.commit(tx_id)
+
+    return response.json("ok:true|status:COMPLETED|ref_no:" + ref_no + "|from_acc:" + from_acc + "|to_acc:" + to_acc + "|amount:" + amount + "|tx_id:" + tx_id)
+}

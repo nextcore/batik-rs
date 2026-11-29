@@ -1,0 +1,6 @@
+// app.zl — Master Router Bootstrap (Laravel Style)
+
+import "routes/web.zl"
+import "routes/api.zl"
+
+serve("127.0.0.1:8080")

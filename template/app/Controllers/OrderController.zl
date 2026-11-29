@@ -1,0 +1,21 @@
+// app/Controllers/OrderController.zl — Transaksi POS Kasir
+
+// GET /api/data/orders
+on "get:/api/data/orders" (req) {
+    return Model.all("orders")
+}
+
+// POST /api/data/orders
+on "post:/api/data/orders" (req) {
+    var err = req.validate("total:min:5000")
+    if err != "" { return req.error("Minimum order adalah Rp 5.000") }
+    
+    return Model.create("orders", req.all())
+}
+
+// DELETE /api/data/orders
+on "delete:/api/data/orders" (req) {
+    var id = req.all()
+    var spec = "orders:" + id
+    return Model.delete(spec)
+}

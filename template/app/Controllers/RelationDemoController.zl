@@ -1,0 +1,19 @@
+// app/Controllers/RelationDemoController.zl — Relasi Antar Tabel Eloquent ORM
+
+// GET /api/data/users_with_orders (Eager Loading with('orders'))
+on "get:/api/data/users_with_orders" (req) {
+    var spec = "users:orders:user_id"
+    return Model.with(spec)
+}
+
+// GET /api/data/user_orders (Has-Many)
+on "get:/api/data/user_orders" (req) {
+    var spec = "orders:user_id:1002"
+    return pakem.orm.has_many(spec)
+}
+
+// GET /api/data/order_owner (Belongs-To)
+on "get:/api/data/order_owner" (req) {
+    var spec = "users:1002"
+    return pakem.orm.belongs_to(spec)
+}

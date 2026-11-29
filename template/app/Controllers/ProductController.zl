@@ -1,0 +1,21 @@
+// app/Controllers/ProductController.zl — Explicit HTTP Verbs & Declarative Validation
+
+// GET /api/data/products
+on "get:/api/data/products" (req) {
+    return Model.all("products")
+}
+
+// POST /api/data/products
+on "post:/api/data/products" (req) {
+    var err = req.validate("name:required|price:min:5000")
+    if err != "" { return req.error(err) }
+    
+    return Model.create("products", req.all())
+}
+
+// DELETE /api/data/products
+on "delete:/api/data/products" (req) {
+    var id = req.all()
+    var spec = "products:" + id
+    return Model.delete(spec)
+}

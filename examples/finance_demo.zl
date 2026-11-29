@@ -1,0 +1,52 @@
+// examples/finance_demo.zl
+// Demonstrasi ACID Transaction & Double-Entry Ledger di Batik x Pakem-RS
+
+println("=== BATIK ENTERPRISE FINANCE DEMO ===")
+
+// 1. Inisialisasi Database SQLite
+println("[1] Connecting to SQLite database...")
+var conn_res = DB.connect("sqlite:./storage/finance.sqlite")
+println("Database connection: " + conn_res)
+
+// 2. Setup DDL Schema Buku Besar (Ledger & Accounts)
+println("[2] Initializing financial schema...")
+DB.execute("CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY, code TEXT UNIQUE, name TEXT, balance INTEGER);")
+DB.execute("CREATE TABLE IF NOT EXISTS journal_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, tx_code TEXT, from_acc TEXT, to_acc TEXT, amount INTEGER, note TEXT);")
+
+// Reset data awal untuk pengujian
+DB.execute("DELETE FROM accounts;")
+DB.execute("DELETE FROM journal_entries;")
+DB.execute("INSERT INTO accounts (id, code, name, balance) VALUES (1, '1001', 'Kas Operasional', 1000000);")
+DB.execute("INSERT INTO accounts (id, code, name, balance) VALUES (2, '2001', 'Rekening Supplier B', 0);")
+println("Initial balance: Kas Operasional = Rp 1.000.000, Supplier B = Rp 0")
+
+// 3. SKENARIO 1: Transaksi Berhasil (Atomic Commit)
+// Transfer Rp 250.000 dari Kas Operasional ke Supplier B
+println("\n[3] SKENARIO 1: Transfer Rp 250.000 (Commit)")
+var tx_res = DB.begin()
+var tx_id = json_get(tx_res, "tx_id")
+println("Transaction started with TX_ID: " + tx_id)
+
+DB.tx_execute(tx_id, "UPDATE accounts SET balance = balance - 250000 WHERE code = '1001';")
+DB.tx_execute(tx_id, "UPDATE accounts SET balance = balance + 250000 WHERE code = '2001';")
+DB.tx_execute(tx_id, "INSERT INTO journal_entries (tx_code, from_acc, to_acc, amount, note) VALUES ('TRX-SUCCESS-01', '1001', '2001', 250000, 'Pembayaran Invoice #01');")
+
+var commit_res = DB.commit(tx_id)
+println("Commit result: " + commit_res)
+
+// 4. SKENARIO 2: Transaksi Gagal & Dibatalkan (Atomic Rollback)
+// Transfer Rp 500.000 namun terjadi error di tengah proses (misal validasi akun tujuan)
+println("\n[4] SKENARIO 2: Transfer Gagal (Simulasi Error & Rollback)")
+var tx_res2 = DB.begin()
+var tx_id2 = json_get(tx_res2, "tx_id")
+println("Transaction started with TX_ID: " + tx_id2)
+
+// Potong saldo akun asal
+DB.tx_execute(tx_id2, "UPDATE accounts SET balance = balance - 500000 WHERE code = '1001';")
+
+// Terjadi kondisi bisnis gagal / exception
+println("!! Error terdeteksi: Akun tujuan tidak valid. Memicu DB.rollback...")
+var rb_res = DB.rollback(tx_id2)
+println("Rollback result: " + rb_res)
+
+println("\n=== DEMO SELESAI DENGAN SUKSES ===")

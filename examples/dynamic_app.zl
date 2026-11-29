@@ -1,0 +1,28 @@
+// examples/dynamic_app.zl
+// Uji Rute Kustom Dinamis & Model ORM Dinamis tanpa hardcoded prefix
+
+DB.connect("sqlite:./storage/dynamic_finance.sqlite")
+DB.execute("CREATE TABLE IF NOT EXISTS customer_wallets (id INTEGER PRIMARY KEY AUTOINCREMENT, user_code TEXT, wallet_type TEXT, balance INTEGER);")
+DB.execute("DELETE FROM customer_wallets;")
+DB.execute("INSERT INTO customer_wallets (user_code, wallet_type, balance) VALUES ('USR-888', 'IDR_MAIN', 5000000);")
+
+// 1. Rute Kustom Bebas: GET /api/v1/wallets/summary
+on "get:/api/v1/wallets/summary" (req) {
+    return Model.all("customer_wallets")
+}
+
+// 2. Rute Kustom Bebas: POST /finance/core/transfer-funds
+on "post:/finance/core/transfer-funds" (req) {
+    var err = req.validate("amount:required")
+    if err != "" { return req.error(err) }
+
+    var tx_res = DB.begin()
+    var tx_id = json_get(tx_res, "tx_id")
+    
+    DB.tx_execute(tx_id, "UPDATE customer_wallets SET balance = balance - 1500000 WHERE user_code = 'USR-888';")
+    DB.commit(tx_id)
+
+    return response.json("ok:true|status:TRANSFER_COMMITTED|tx_id:" + tx_id)
+}
+
+serve("127.0.0.1:8089")

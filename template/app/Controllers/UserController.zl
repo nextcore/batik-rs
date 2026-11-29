@@ -1,0 +1,21 @@
+// app/Controllers/UserController.zl — Pengelolaan Akun User
+
+// GET /api/data/users
+on "get:/api/data/users" (req) {
+    return Model.all("users")
+}
+
+// POST /api/data/users
+on "post:/api/data/users" (req) {
+    var err = req.validate("name:required|email:required")
+    if err != "" { return req.error(err) }
+    
+    return Model.create("users", req.all())
+}
+
+// DELETE /api/data/users
+on "delete:/api/data/users" (req) {
+    var id = req.all()
+    var spec = "users:" + id
+    return Model.delete(spec)
+}
