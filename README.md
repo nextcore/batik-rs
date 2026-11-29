@@ -1,16 +1,29 @@
-# ⚡ Batik-RS (`.zl`) — High-Performance Enterprise Application Platform
+# ⚡ Batik-RS (`.zl`) — Dynamic Scripting Runtime for Pakem-RS
 
-> **Write like PHP/Laravel, Run at Rust Speed with Zero Compile Time.**
+> **Write like PHP/Laravel, Run at Rust Speed with Zero Rust Compilation.**
 
-Batik adalah platform pengembangan backend dan enterprise application berbasis Zeno Language (`.zl`). Logika bisnis, controller, route, dan model ditulis secara deklaratif dan dinamis tanpa waktu kompilasi (*Zero Compilation Business Logic*), namun dieksekusi dengan kecepatan penuh Rust dan integritas data perbankan (ACID).
+**Batik-RS** adalah *pure scripting runtime* dan *application orchestrator* berbasis Zeno Language (`.zl`) di atas **Pakem-RS Framework**. 
+
+Dengan Batik-RS, Anda **tidak perlu mengompilasi kode Rust sama sekali** (*zero Rust compilation*). Anda cukup menulis file skrip `.zl` deklaratif (berisi rute, controller, validasi, dan transaksi bisnis), lalu menjalankannya langsung di atas mesin inti Rust yang sudah terkompilasi (*pre-compiled*).
+
+---
+
+## 💡 Mengapa Batik-RS?
+
+1. **Tanpa Toolchain / Kompilasi Rust:**
+   Tidak perlu menginstal `rustc` atau `cargo`, tidak perlu menunggu *build time*, dan bebas dari kerumitan *borrow checker / lifetimes*. Anda menulis logika bisnis semudah PHP / Python.
+2. **Performa Native Rust:**
+   Meskipun ditulis dalam skrip `.zl`, seluruh eksekusi berat (web server multi-thread Axum, connection pool database, transaksi ACID, kriptografi, dan financial math) dieksekusi langsung oleh engine **Pakem-RS** pada kecepatan penuh CPU.
+3. **Agent-Friendly:**
+   AI Agent (seperti Cursor, Claude Code, Antigravity) dapat membaca dokumentasi langsung via perintah `batik guide` dan menulis modul `.zl` baru tanpa terjebak *compilation error loop*.
 
 ---
 
 ## 🏛️ Arsitektur Tiga Tingkat (Tri-Tier Engine)
 
-1. **`batik` (Runner & CLI):** Runner ultra-ramping (~570 KB) yang mem-parsing AST skrip `.zl` dan melakukan dispatching *lock-free multi-threaded* ke seluruh core CPU.
-2. **`libbatik_bridge.so`:** Jembatan C-ABI FFI perantara yang aman dan cepat.
-3. **`libpakem.so`:** Pakem-RS Core Engine yang menyediakan Tokio Multi-Thread, Axum Web Server, SQL Connection Pool (PostgreSQL / MySQL / SQLite), ACID Transactions, Blade Template SSR, serta Financial Decimal Math (`rust_decimal`).
+1. **`batik` (Runner & Scripting CLI, ~570 KB):** Runner ultra-ramping yang mem-parsing AST skrip `.zl` dan melakukan dispatching *lock-free multi-threaded* ke seluruh core CPU.
+2. **`libbatik_bridge.so` (~400 KB):** Jembatan C-ABI FFI perantara yang mengelola alokasi memori secara aman.
+3. **`libpakem.so` (~14 MB):** Pakem-RS Core Engine yang menyediakan Tokio Multi-Thread, Axum Web Server, SQL Connection Pool (PostgreSQL / MySQL / SQLite), ACID Transactions, Blade Template SSR, serta Financial Decimal Math (`rust_decimal`).
 
 ---
 
