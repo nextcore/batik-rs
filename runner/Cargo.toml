@@ -1,7 +1,9 @@
 [package]
-name = "batik-rust"
-version = "0.1.0"
+name = "batik-rs"
+version = "1.0.0"
 edition = "2021"
+description = "Pure Rust Native Orchestrator & CLI Runner for Batik (.zl)"
+license = "Apache-2.0"
 
 # Pure runner orchestrator: ZERO heavy dependencies!
 # Tidak butuh sqlx, tokio, axum, crypto, dsb. Semuanya sudah pre-compiled di libpakem.so!

@@ -1,4 +1,4 @@
-# ⚡ Batik (`.zl`) — High-Performance Enterprise Application Platform
+# ⚡ Batik-RS (`.zl`) — High-Performance Enterprise Application Platform
 
 > **Write like PHP/Laravel, Run at Rust Speed with Zero Compile Time.**
 
@@ -70,4 +70,4 @@ on "post:/api/v1/finance/transfer" (req) {
 ---
 
 ## 📜 Lisensi
-MIT License.
+Apache License 2.0.
