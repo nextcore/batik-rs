@@ -1,0 +1,55 @@
+// examples/benchmark_server.btk
+// Benchmark Suite untuk Mengukur Throughput & Latensi Batik-RS x Pakem-RS Core
+// Mereproduksi 3 skenario resmi dari Pakem Benchmark Whitepaper:
+// 1. Skenario 1: RESTful JSON Serialization (GET /api/ping & GET /api/user/profile)
+// 2. Skenario 2: Server-Side View / Response Generator (GET /api/bench/view)
+// 3. Skenario 3: Model & Database ACID Transaction (POST /api/bench/tx)
+
+println("=== BATIK-RS HIGH-PERFORMANCE BENCHMARK SUITE ===")
+
+// 1. Setup Database In-Memory SQLite untuk Skenario DB/ACID
+DB.connect("sqlite::memory:")
+DB.execute("CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY, code TEXT UNIQUE, balance INTEGER);")
+DB.execute("INSERT INTO accounts (id, code, balance) VALUES (1, 'ACC-001', 1000000);")
+DB.execute("INSERT INTO accounts (id, code, balance) VALUES (2, 'ACC-002', 500000);")
+
+// ==========================================
+// SKENARIO 1: RESTful JSON Serialization
+// ==========================================
+on "get:/api/ping" (req) {
+    return req.ok("pong:true|timestamp:1732943400|engine:batik_pakem")
+}
+
+on "get:/api/user/profile" (req) {
+    return response.json("id:101|username:developer|role:admin|tier:enterprise|active:true")
+}
+
+// ==========================================
+// SKENARIO 2: Response Generator / Payload
+// ==========================================
+on "get:/api/bench/data" (req) {
+    return response.json("status:success|message:Batik-RS Zero Compilation Runtime|cores:all|allocations:zero_copy")
+}
+
+// ==========================================
+// SKENARIO 3: ACID Transaction Mutator
+// ==========================================
+on "post:/api/bench/tx" (req) {
+    var tx = DB.begin()
+    var tx_id = json_get(tx, "tx_id")
+    
+    DB.tx_decrement(tx_id, "accounts:code:ACC-001:balance:100")
+    DB.tx_increment(tx_id, "accounts:code:ACC-002:balance:100")
+    
+    var res = DB.commit(tx_id)
+    return req.ok("tx_id:" + tx_id + "|status:committed")
+}
+
+println("[Bench] Endpoints terdaftar:")
+println("  - GET  /api/ping")
+println("  - GET  /api/user/profile")
+println("  - GET  /api/bench/data")
+println("  - POST /api/bench/tx")
+println("[Bench] Memulai server pada 127.0.0.1:8080...")
+
+serve("127.0.0.1:8080")
