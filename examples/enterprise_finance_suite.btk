@@ -1,4 +1,4 @@
-// examples/enterprise_finance_suite.zl
+// examples/enterprise_finance_suite.btk
 // Suite Pengujian Komprehensif: Atomic Incr/Decr, Savepoints, dan Audit Logs
 
 println("=== BATIK ENTERPRISE FINANCIAL INTEGRITY SUITE ===")

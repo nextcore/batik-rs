@@ -1,0 +1,13 @@
+// dist/app.btk — Master Application Orchestration
+
+import "modules/inventory.btk"
+import "modules/orders.btk"
+import "modules/entities.btk"
+import "modules/reporting.btk"
+
+on "get:/" (req) {
+    var view = "index.blade"
+    return pakem.blade.render(view)
+}
+
+serve("127.0.0.1:8080")

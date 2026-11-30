@@ -1,4 +1,4 @@
-// examples/dynamic_app.zl
+// examples/dynamic_app.btk
 // Uji Rute Kustom Dinamis & Model ORM Dinamis tanpa hardcoded prefix
 
 DB.connect("sqlite:./storage/dynamic_finance.sqlite")

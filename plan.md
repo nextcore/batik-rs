@@ -1,6 +1,6 @@
-# 🏛️ Batik (`.zl`) × Pakem-RS — Financial & Enterprise Readiness Blueprint
+# 🏛️ Batik (`.btk`) × Pakem-RS — Financial & Enterprise Readiness Blueprint
 
-> **Visi:** Menjadikan Batik (`.zl`) dan Pakem-RS sebagai platform orkestrasi bisnis dan finansial kelas enterprise: *Look like Laravel, Run at Rust Speed, Zero-Compilation Business Logic, dengan Integritas Data ACID & Keamanan Standar Perbankan.*
+> **Visi:** Menjadikan Batik (`.btk`) dan Pakem-RS sebagai platform orkestrasi bisnis dan finansial kelas enterprise: *Look like Laravel, Run at Rust Speed, Zero-Compilation Business Logic, dengan Integritas Data ACID & Keamanan Standar Perbankan.*
 
 ---
 
@@ -10,13 +10,13 @@
 | :--- | :---: | :--- |
 | **ACID DB Transactions** | ✅ **Selesai** | `DB.begin()`, `DB.commit(tx)`, `DB.rollback(tx)`, dan `DB.tx_execute(tx, sql)` terhubung ke `sqlx` pool di Rust. |
 | **Dynamic SQL ORM** | ✅ **Selesai** | `Model.all("table")`, `Model.find("table:id")`, `Model.create()`, `Model.delete()` dinamis ke SQL nyata. |
-| **Universal HTTP Routing** | ✅ **Selesai** | Axum catch-all (`/{*path}`) memetakan sembarang rute HTTP ke hook `.zl` (`get:/...`, `post:/...`). |
+| **Universal HTTP Routing** | ✅ **Selesai** | Axum catch-all (`/{*path}`) memetakan sembarang rute HTTP ke hook `.btk` (`get:/...`, `post:/...`). |
 | **Laravel-Style Responses** | ✅ **Selesai** | `response.json(...)` dan `req.ok(...)` hemat token, otomatis membedakan int, bool, dan string. |
 | **Atomic Incr / Decr** | ⏳ *Tahap 1* | Masih memakai raw SQL string `UPDATE ... balance = balance - amount`. |
-| **Audit Trail Logging** | ⏳ *Tahap 1* | Tersedia di `pakem-framework` (`src/database/audit.rs`), belum ada FFI bridge ke `.zl`. |
+| **Audit Trail Logging** | ⏳ *Tahap 1* | Tersedia di `pakem-framework` (`src/database/audit.rs`), belum ada FFI bridge ke `.btk`. |
 | **Savepoints & Partial Rollback** | ⏳ *Tahap 2* | Tersedia di `pakem-framework`, belum diekspos ke FFI. |
 | **Security & Anti-Replay (HMAC)** | ⏳ *Tahap 2* | Tersedia di `pakem-framework` (`src/http/middleware.rs`), belum terpasang di Axum FFI. |
-| **Precision Math (`rust_decimal`)** | ⏳ *Tahap 3* | Perhitungan masih integer cent-based di evaluator `.zl`. |
+| **Precision Math (`rust_decimal`)** | ⏳ *Tahap 3* | Perhitungan masih integer cent-based di evaluator `.btk`. |
 
 ---
 
@@ -27,7 +27,7 @@ Tujuan: Menghilangkan raw SQL rentan typo pada mutasi saldo dan menyediakan penc
 
 1. **Jembatan Atomic Mutator (`DB.tx_decrement` & `DB.tx_increment`)**:
    - Mencegah *race condition* dan *lost update* saldo akun.
-   - Sintaks `.zl`:
+   - Sintaks `.btk`:
      ```zl
      DB.tx_decrement(tx, "accounts", "1001", "balance", 50000)
      DB.tx_increment(tx, "accounts", "2001", "balance", 50000)
@@ -35,7 +35,7 @@ Tujuan: Menghilangkan raw SQL rentan typo pada mutasi saldo dan menyediakan penc
 2. **Jembatan Audit Trail Logging (`Audit.record`)**:
    - Menjembatani `pakem::database::audit::Audit` ke slot FFI `pakem.audit.record`.
    - Otomatis mencatat `user_id`, `action`, `auditable_type`, `auditable_id`, `old_values`, `new_values`, dan timestamp ke tabel `audit_logs`.
-   - Sintaks `.zl`:
+   - Sintaks `.btk`:
      ```zl
      Audit.record("TRANSFER", "wallets", "USR-888", "amount:50000|from:1001|to:2001")
      ```
@@ -48,7 +48,7 @@ Tujuan: Mendukung alur transaksi bertingkat dan mengamankan webhook payment gate
 1. **Savepoints & Partial Rollback**:
    - Menjembatani `tx.savepoint(name)` dan `tx.rollback_to(name)`.
    - Berguna untuk alur multi-step (misal: bayar order berhasil, tetapi reservasi poin reward gagal; cukup rollback poin reward tanpa membatalkan pembayaran).
-   - Sintaks `.zl`:
+   - Sintaks `.btk`:
      ```zl
      DB.savepoint(tx, "step_payment")
      // ... coba proses diskon kupon ...
@@ -59,7 +59,7 @@ Tujuan: Mendukung alur transaksi bertingkat dan mengamankan webhook payment gate
 2. **Anti-Replay & HMAC Signature Verification**:
    - Menjembatani validasi header `X-Signature` dan `X-Timestamp` dari Pakem-RS.
    - Mencegah serangan *replay attack* (toleransi clock drift 300 detik).
-   - Sintaks `.zl`:
+   - Sintaks `.btk`:
      ```zl
      var valid = Security.verify_hmac(req.header("X-Signature"), req.header("X-Timestamp"), req.all(), secret_key)
      if !valid { return req.error("Invalid HMAC signature or expired timestamp") }
@@ -78,7 +78,7 @@ Tujuan: Perhitungan persentase bunga, PPN (11%), fee platform, dan kurs mata uan
      - `Math.calc("a / b")`
    - Otomatis menerapkan standar pembulatan perbankan (*Banker's rounding / half-to-even* 2 desimal).
    - Zero JSON allocation: string ekspresi langsung dievaluasi di FFI dan mengembalikan raw numeric string.
-   - Sintaks `.zl`:
+   - Sintaks `.btk`:
      ```zl
      // Cukup 1 cara untuk semua kebutuhan kalkulasi:
      var tax = Math.calc(subtotal + " * 0.11")
@@ -93,7 +93,7 @@ Untuk memisahkan tanggung jawab (separation of concerns), mempercepat kompilasi 
 
 ```text
 ┌──────────────────────────────────────────────────────────────┐
-│                  LAPISAN BISNIS & ROUTING (.zl)              │
+│                  LAPISAN BISNIS & ROUTING (.btk)              │
 │   • Controller Transaksi & Kasir POS                         │
 │   • Validasi Deklaratif: req.validate("amount:min:1000")     │
 │   • Response Elegan: response.json(...) & req.ok(...)        │
@@ -110,7 +110,7 @@ Untuk memisahkan tanggung jawab (separation of concerns), mempercepat kompilasi 
 │     LIBBATIK_BRIDGE.SO (Orchestrator FFI Bridge, ~50 KB)     │
 │   • Dynamic Link ke Batik-RS & Pakem Core                    │
 │   • C-ABI Marshalling (*const c_char <-> Rust str)          │
-│   • Slot Dispatcher, Sanitasi Input, dan Callback (.zl)      │
+│   • Slot Dispatcher, Sanitasi Input, dan Callback (.btk)      │
 │   • Sangat ringan: kompilasi ulang dalam <1 detik            │
 └──────────────────────────────▲───────────────────────────────┘
                                │
@@ -128,12 +128,12 @@ Untuk memisahkan tanggung jawab (separation of concerns), mempercepat kompilasi 
 
 ---
 
-## 📋 4. Standar Kode Penulisan Transaksi Keuangan di `.zl`
+## 📋 4. Standar Kode Penulisan Transaksi Keuangan di `.btk`
 
 Setiap endpoint mutasi finansial di Batik wajib mengikuti pola baku berikut:
 
 ```zl
-// app/Controllers/TransferController.zl
+// app/Controllers/TransferController.btk
 
 on "post:/api/v1/finance/transfer" (req) {
     // 1. Validasi input ketat
@@ -203,7 +203,7 @@ Jembatan ke `pakem.cache.*` (didukung in-memory high-throughput driver / Moka / 
 - **`Cache.has(key)`**: Cek keberadaan key (`"true"` / `"false"`).
 - **`Cache.forget(key)`** atau **`Cache.delete(key)`**: Menghapus item dari cache.
 - **`Cache.remember(key, ttl, callback_val)`**: Mengambil cache jika ada, atau simpan `callback_val` jika miss.
-- **Sintaks `.zl`**:
+- **Sintaks `.btk`**:
   ```zl
   Cache.set("rates:USD", "16250.00", 3600)
   var rate = Cache.get("rates:USD")
@@ -216,7 +216,7 @@ Jembatan ke `pakem.cache.*` (didukung in-memory high-throughput driver / Moka / 
 ### 2. Background Asynchronous Jobs (`Queue.*`)
 Jembatan ke `pakem.queue.*` (in-memory lock-free channel / Redis worker):
 - **`Queue.push(job_name, payload)`**: Memasukkan background job tanpa memblokir request HTTP.
-- **Sintaks `.zl`**:
+- **Sintaks `.btk`**:
   ```zl
   Queue.push("SendTransferReceiptEmail", "user_id:1001|amount:50000|ref:TX-999")
   ```
@@ -227,7 +227,7 @@ Jembatan ke `pakem.storage.*` (Local disk `./storage/app` atau S3-compatible):
 - **`Storage.get(path)`**: Membaca berkas dari storage.
 - **`Storage.exists(path)`**: Cek keberadaan berkas (`"true"` / `"false"`).
 - **`Storage.delete(path)`**: Menghapus berkas.
-- **Sintaks `.zl`**:
+- **Sintaks `.btk`**:
   ```zl
   Storage.put("reports/daily_recap.txt", "Total Settled: Rp 1.500.000.000")
   var recap = Storage.get("reports/daily_recap.txt")
@@ -238,7 +238,7 @@ Jembatan ke `pakem.auth.*` dan `pakem.session.*`:
 - **`Auth.hash(password)`**: Hashing password menggunakan algoritma aman (Argon2 / BCrypt).
 - **`Auth.verify(password, hash)`**: Memverifikasi password plain terhadap hash (`"true"` / `"false"`).
 - **`Session.get(session_id, key)`** & **`Session.set(session_id, key, val)`**: Manajemen state session antar request.
-- **Sintaks `.zl`**:
+- **Sintaks `.btk`**:
   ```zl
   var hashed = Auth.hash("rahasia123")
   var is_valid = Auth.verify("rahasia123", hashed)

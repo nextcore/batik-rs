@@ -1,4 +1,4 @@
-// app/Controllers/ProductController.zl — Explicit HTTP Verbs & Declarative Validation
+// app/Controllers/ProductController.btk — Explicit HTTP Verbs & Declarative Validation
 
 // GET /api/data/products
 on "get:/api/data/products" (req) {

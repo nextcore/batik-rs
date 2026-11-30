@@ -46,7 +46,7 @@ static ENGINE: LazyLock<OrchestratorEngine> = LazyLock::new(|| OrchestratorEngin
     top_level_vars: RwLock::new(HashMap::new()),
 });
 
-// --- AST Ringkas untuk .zl ---
+// --- AST Ringkas untuk .btk ---
 #[derive(Debug, Clone)]
 pub enum Expr {
     Literal(String),
@@ -102,7 +102,7 @@ impl OrchestratorEngine {
             loaded.insert(canon_str);
         }
 
-        println!("[.zl] loading: {}", path_str);
+        println!("[.btk] loading: {}", path_str);
         let content = fs::read_to_string(&canonical)
             .map_err(|e| format!("Cannot read {}: {}", path_str, e))?;
 
@@ -810,14 +810,14 @@ fn print_ai_guide_json() {
     print!("{}", r#"{
   "name": "batik",
   "version": "1.0.0-enterprise",
-  "language": "Zeno Language (.zl)",
+  "language": "Batik Script (.btk)",
   "engine": "Batik-RS Native Orchestrator × Pakem-RS Core",
   "runtime_architecture": "Pure Rust Lock-Free Multi-Threaded Engine (Machin-deprecated)",
   "philosophy": "Write like PHP/Laravel, Run at Rust Speed with Zero Compile Time",
   "conventions": {
-    "routes": "routes/web.zl & routes/api.zl",
-    "controllers": "app/Controllers/*Controller.zl",
-    "models": "app/Models/*.zl",
+    "routes": "routes/web.btk & routes/api.btk",
+    "controllers": "app/Controllers/*Controller.btk",
+    "models": "app/Models/*.btk",
     "views": "resources/views/*.blade.html"
   },
   "verbs": [
@@ -875,27 +875,27 @@ fn print_ai_guide_json() {
     {"fn": "Model.delete(\"table:id\")", "desc": "Delete record by ID"},
     {"fn": "Model.with(\"parent:child:fk\")", "desc": "Eager loading relation (N+1 query free)"}
   ],
-  "modular_import": "import \"relative/path/to/module.zl\""
+  "modular_import": "import \"relative/path/to/module.btk\""
 }
 "#);
 }
 
 fn print_ai_guide_text() {
-    println!("Batik-RS 1.0.0-enterprise — Declarative Hook-Driven Architecture (.zl) × Pakem-RS");
+    println!("Batik-RS 1.0.0-enterprise — Declarative Hook-Driven Architecture (.btk) × Pakem-RS");
     println!("Architecture: Pure Rust Native Orchestrator (Multi-Threaded Lock-Free)");
     println!("Philosophy  : Write like PHP/Laravel, Run at Rust Speed with Zero Compile Time");
     println!();
     println!("ORIENTATION FOR AGENTS & CODING AI:");
-    println!("Humans state intent; agents read and write .zl modules. The runner (batik-rs) is an ultra-lightweight");
+    println!("Humans state intent; agents read and write .btk modules. The runner (batik-rs) is an ultra-lightweight");
     println!("orchestrator linking pre-compiled Pakem-RS (libpakem.so). All business rules, controllers, routes,");
-    println!("and validations run hot-swappable in .zl without recompile, executing across all CPU cores.");
+    println!("and validations run hot-swappable in .btk without recompile, executing across all CPU cores.");
     println!();
     println!("DIRECTORY STRUCTURE (Laravel Style):");
-    println!("  routes/web.zl       Web view routes (HTML Blade rendering via pakem.blade.render)");
-    println!("  routes/api.zl       API routes composing controllers via import");
-    println!("  app/Controllers/    Domain controller handlers (*Controller.zl)");
+    println!("  routes/web.btk       Web view routes (HTML Blade rendering via pakem.blade.render)");
+    println!("  routes/api.btk       API routes composing controllers via import");
+    println!("  app/Controllers/    Domain controller handlers (*Controller.btk)");
     println!("  resources/views/    Blade template files (*.blade.html)");
-    println!("  app.zl              Kernel entrypoint (imports routes & calls serve('addr'))");
+    println!("  app.btk              Kernel entrypoint (imports routes & calls serve('addr'))");
     println!();
     println!("EXPLICIT HTTP HOOKS:");
     println!("  on \"get:/api/data/products\" (req) {{ return Model.all(\"products\") }}");
@@ -944,7 +944,7 @@ fn print_ai_guide_text() {
     println!("  Session.get(sess, key)        Get session attribute");
     println!();
     println!("MODULAR IMPORT:");
-    println!("  import \"path/to/file.zl\"     Circular-import safe multi-file composition");
+    println!("  import \"path/to/file.btk\"     Circular-import safe multi-file composition");
 }
 
 fn main() {
@@ -960,7 +960,7 @@ fn main() {
             return;
         }
         if cmd == "help" || cmd == "--help" || cmd == "-h" {
-            println!("Usage: batik [guide [--text] | <entry_file.zl>]");
+            println!("Usage: batik [guide [--text] | <entry_file.btk>]");
             return;
         }
     }
@@ -968,7 +968,7 @@ fn main() {
     let entry_file = if args.len() >= 2 {
         &args[1]
     } else {
-        "app.zl"
+        "app.btk"
     };
 
     println!("⚡ Batik Pure Orchestrator Runner (Rust) v1.0.0-enterprise");
@@ -982,7 +982,7 @@ fn main() {
     };
 
     if !srv_addr.is_empty() {
-        println!("[.zl] starting pre-compiled Pakem-RS server on http://{}", srv_addr);
+        println!("[.btk] starting pre-compiled Pakem-RS server on http://{}", srv_addr);
         // Panggil pakem.http.serve yang sudah pre-compiled di libpakem.so
         invoke_pakem("pakem.http.serve", &srv_addr);
     } else {
@@ -1004,7 +1004,7 @@ fn main() {
         }
 
         if let Some(hook) = hook_to_run {
-            println!("[.zl] executing hook: '{}' with payload: {}", hook, hook_payload);
+            println!("[.btk] executing hook: '{}' with payload: {}", hook, hook_payload);
             let res = ENGINE.dispatch(&hook, &hook_payload);
             println!("\nResult:\n{}", res);
         }

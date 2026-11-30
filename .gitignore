@@ -1,9 +1,12 @@
 /target
 /runner/target
-*.so
 *.dylib
 *.dll
 *.sqlite
 storage/
 *.log
 .DS_Store
+
+# Ignore general .so except libraries in lib/
+*.so
+!lib/*.so

@@ -32,7 +32,7 @@
 
       <!-- App Switcher Menu -->
       <div class="space-y-1">
-        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 mb-2">Pilih Aplikasi (.zl)</p>
+        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 mb-2">Pilih Aplikasi (.btk)</p>
         
         <button onclick="selectApp('inventory')" id="menu-inventory" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">
           <i data-lucide="package" class="w-4 h-4"></i>
@@ -46,7 +46,7 @@
 
         <button onclick="selectApp('custom')" id="menu-custom" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>Custom Entity (.zl)</span>
+          <span>Custom Entity (.btk)</span>
         </button>
       </div>
     </div>
@@ -55,7 +55,7 @@
     <div class="p-4 bg-slate-950/60 border-t border-slate-800/80 m-3 rounded-2xl space-y-2">
       <div class="flex items-center justify-between text-xs">
         <span class="text-slate-400 font-medium">Orkestrasi</span>
-        <span class="text-amber-400 font-mono text-[11px] font-bold">100% .zl</span>
+        <span class="text-amber-400 font-mono text-[11px] font-bold">100% .btk</span>
       </div>
       <div class="flex items-center justify-between text-xs">
         <span class="text-slate-400 font-medium">Backend</span>
@@ -74,7 +74,7 @@
     <header class="bg-white border-b border-slate-200 h-16 shrink-0 flex items-center justify-between px-8 z-10">
       <div>
         <h2 id="top-title" class="text-base font-extrabold text-slate-900">Manajemen Inventori & Katalog</h2>
-        <p id="top-desc" class="text-xs text-slate-500">Digerakkan oleh entity <code class="text-indigo-600 font-mono font-bold">products</code> di app.zl</p>
+        <p id="top-desc" class="text-xs text-slate-500">Digerakkan oleh entity <code class="text-indigo-600 font-mono font-bold">products</code> di app.btk</p>
       </div>
 
       <div class="flex items-center gap-3">
@@ -110,7 +110,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
             <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pipeline Flow</p>
-            <h3 class="text-xs font-bold text-slate-800 mt-1 font-mono">.zl ➔ FFI ➔ Rust</h3>
+            <h3 class="text-xs font-bold text-slate-800 mt-1 font-mono">.btk ➔ FFI ➔ Rust</h3>
           </div>
           <div class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
             <i data-lucide="cpu" class="w-5 h-5"></i>
@@ -156,7 +156,7 @@
       inventory: {
         table: 'products',
         title: 'Manajemen Inventori & Katalog',
-        desc: 'Digerakkan oleh entity products di app.zl',
+        desc: 'Digerakkan oleh entity products di app.btk',
         addLabel: 'Tambah Produk',
         columns: ['ID', 'Kode', 'Nama Produk', 'Kategori', 'Harga', 'Stok', 'Aksi'],
         fields: [
@@ -170,7 +170,7 @@
       orders: {
         table: 'orders',
         title: 'Histori Transaksi & Penjualan',
-        desc: 'Digerakkan oleh entity orders di app.zl',
+        desc: 'Digerakkan oleh entity orders di app.btk',
         addLabel: 'Tambah Transaksi',
         columns: ['ID', 'No. Transaksi', 'Pelanggan', 'Total Bayar', 'Metode', 'Status', 'Aksi'],
         fields: [
@@ -184,7 +184,7 @@
       custom: {
         table: 'custom_entities',
         title: 'Custom Business Entity',
-        desc: 'Digerakkan oleh entity custom_entities di app.zl untuk kebutuhan ERP spesifik',
+        desc: 'Digerakkan oleh entity custom_entities di app.btk untuk kebutuhan ERP spesifik',
         addLabel: 'Tambah Custom Record',
         columns: ['ID', 'Nama Record', 'Tipe / Divisi', 'Keterangan', 'Status', 'Aksi'],
         fields: [
@@ -219,7 +219,7 @@
 
     async function loadTableData() {
       const cfg = APP_CONFIGS[currentApp];
-      // Panggil endpoint generik yang diorkestrasi oleh .zl
+      // Panggil endpoint generik yang diorkestrasi oleh .btk
       const res = await fetch(`/api/data/${currentTable}`);
       currentData = await res.json();
 
@@ -309,7 +309,7 @@
         payloadData[f.key] = f.type === 'number' ? Number(val) || 0 : val;
       });
 
-      // Panggil endpoint POST /api/data/:table yang diorkestrasi oleh .zl
+      // Panggil endpoint POST /api/data/:table yang diorkestrasi oleh .btk
       await fetch(`/api/data/${currentTable}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

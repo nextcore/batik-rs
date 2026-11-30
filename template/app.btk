@@ -1,0 +1,6 @@
+// app.btk — Master Router Bootstrap (Laravel Style)
+
+import "routes/web.btk"
+import "routes/api.btk"
+
+serve("127.0.0.1:8080")

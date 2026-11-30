@@ -1,4 +1,4 @@
-// examples/finance_demo.zl
+// examples/finance_demo.btk
 // Demonstrasi ACID Transaction & Double-Entry Ledger di Batik x Pakem-RS
 
 println("=== BATIK ENTERPRISE FINANCE DEMO ===")

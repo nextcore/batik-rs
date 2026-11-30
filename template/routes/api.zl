@@ -1,9 +1,0 @@
-// routes/api.zl — API Endpoints mendelegasikan ke Controller
-
-import "../app/Controllers/ProductController.zl"
-import "../app/Controllers/OrderController.zl"
-import "../app/Controllers/UserController.zl"
-import "../app/Controllers/EmployeeController.zl"
-import "../app/Controllers/ReportingController.zl"
-import "../app/Controllers/RelationDemoController.zl"
-import "../app/Controllers/TransferController.zl"

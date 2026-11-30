@@ -1,4 +1,4 @@
-// app/Controllers/TransferController.zl — Enterprise Financial Transfer Controller
+// app/Controllers/TransferController.btk — Enterprise Financial Transfer Controller
 
 // Inisialisasi Database Finansial & Tabel Akun
 var db_init = DB.connect("sqlite:///home/max/Documents/projects/local/machin-lab/batik/laravel_app/storage/enterprise_finance.sqlite")

@@ -1,0 +1,9 @@
+// routes/api.btk — API Endpoints mendelegasikan ke Controller
+
+import "../app/Controllers/ProductController.btk"
+import "../app/Controllers/OrderController.btk"
+import "../app/Controllers/UserController.btk"
+import "../app/Controllers/EmployeeController.btk"
+import "../app/Controllers/ReportingController.btk"
+import "../app/Controllers/RelationDemoController.btk"
+import "../app/Controllers/TransferController.btk"

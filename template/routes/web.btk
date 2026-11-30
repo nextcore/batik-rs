@@ -1,4 +1,4 @@
-// routes/web.zl — Web UI Routes dengan HTTP GET eksplisit
+// routes/web.btk — Web UI Routes dengan HTTP GET eksplisit
 
 on "get:/" (req) {
     var view = "index.blade"

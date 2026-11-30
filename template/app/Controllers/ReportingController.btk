@@ -1,4 +1,4 @@
-// app/Controllers/ReportingController.zl — Struk Thermal ESC/POS
+// app/Controllers/ReportingController.btk — Struk Thermal ESC/POS
 
 // POST /api/rpc/print_receipt
 on "post:/api/rpc/print_receipt" (req) {
