@@ -1,55 +1,52 @@
-// examples/benchmark_server.btk
-// Benchmark Suite untuk Mengukur Throughput & Latensi Batik-RS x Pakem-RS Core
-// Mereproduksi 3 skenario resmi dari Pakem Benchmark Whitepaper:
-// 1. Skenario 1: RESTful JSON Serialization (GET /api/ping & GET /api/user/profile)
-// 2. Skenario 2: Server-Side View / Response Generator (GET /api/bench/view)
-// 3. Skenario 3: Model & Database ACID Transaction (POST /api/bench/tx)
+// benchmarks/benchmark_server.btk
+// Benchmark Server Batik-RS (100% Identik dengan Pakem-RS upstream benches/)
+// Menguji overhead router, FFI bridge, JSON serializer, dan DB pool:
+// 1. GET /plaintext -> Plain text "Hello, World!"
+// 2. GET /json      -> JSON response {"message":"Hello, World!","framework":"batik"}
+// 3. GET /db-users  -> Query database SQLite in-memory (mengukur overhead DB pool)
 
-println("=== BATIK-RS HIGH-PERFORMANCE BENCHMARK SUITE ===")
+println("=== BATIK-RS REPRODUCIBLE BENCHMARK SERVER ===")
 
-// 1. Setup Database In-Memory SQLite untuk Skenario DB/ACID
+// Inisialisasi Database SQLite in-memory (identik dengan Pakem bench_server.rs)
 DB.connect("sqlite::memory:")
-DB.execute("CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY, code TEXT UNIQUE, balance INTEGER);")
-DB.execute("INSERT INTO accounts (id, code, balance) VALUES (1, 'ACC-001', 1000000);")
-DB.execute("INSERT INTO accounts (id, code, balance) VALUES (2, 'ACC-002', 500000);")
+DB.execute("CREATE TABLE IF NOT EXISTS bench_users (id INTEGER PRIMARY KEY, name TEXT NOT NULL);")
+DB.execute("INSERT INTO bench_users (id, name) VALUES (1, 'User 1');")
+DB.execute("INSERT INTO bench_users (id, name) VALUES (2, 'User 2');")
+DB.execute("INSERT INTO bench_users (id, name) VALUES (3, 'User 3');")
+DB.execute("INSERT INTO bench_users (id, name) VALUES (4, 'User 4');")
+DB.execute("INSERT INTO bench_users (id, name) VALUES (5, 'User 5');")
+DB.execute("INSERT INTO bench_users (id, name) VALUES (6, 'User 6');")
+DB.execute("INSERT INTO bench_users (id, name) VALUES (7, 'User 7');")
+DB.execute("INSERT INTO bench_users (id, name) VALUES (8, 'User 8');")
+DB.execute("INSERT INTO bench_users (id, name) VALUES (9, 'User 9');")
+DB.execute("INSERT INTO bench_users (id, name) VALUES (10, 'User 10');")
 
 // ==========================================
-// SKENARIO 1: RESTful JSON Serialization
+// 1. ENDPOINT: /plaintext
 // ==========================================
-on "get:/api/ping" (req) {
-    return req.ok("pong:true|timestamp:1732943400|engine:batik_pakem")
-}
-
-on "get:/api/user/profile" (req) {
-    return response.json("id:101|username:developer|role:admin|tier:enterprise|active:true")
-}
-
-// ==========================================
-// SKENARIO 2: Response Generator / Payload
-// ==========================================
-on "get:/api/bench/data" (req) {
-    return response.json("status:success|message:Batik-RS Zero Compilation Runtime|cores:all|allocations:zero_copy")
+on "get:/plaintext" (req) {
+    return "Hello, World!"
 }
 
 // ==========================================
-// SKENARIO 3: ACID Transaction Mutator
+// 2. ENDPOINT: /json
 // ==========================================
-on "post:/api/bench/tx" (req) {
-    var tx = DB.begin()
-    var tx_id = json_get(tx, "tx_id")
-    
-    DB.tx_decrement(tx_id, "accounts:code:ACC-001:balance:100")
-    DB.tx_increment(tx_id, "accounts:code:ACC-002:balance:100")
-    
-    var res = DB.commit(tx_id)
-    return req.ok("tx_id:" + tx_id + "|status:committed")
+on "get:/json" (req) {
+    return response.json("message:Hello, World!|framework:batik")
 }
 
-println("[Bench] Endpoints terdaftar:")
-println("  - GET  /api/ping")
-println("  - GET  /api/user/profile")
-println("  - GET  /api/bench/data")
-println("  - POST /api/bench/tx")
-println("[Bench] Memulai server pada 127.0.0.1:8080...")
+// ==========================================
+// 3. ENDPOINT: /db-users
+// ==========================================
+on "get:/db-users" (req) {
+    var users = Model.all("bench_users")
+    return users
+}
+
+println("[Bench] Endpoints terdaftar (identik dengan pakem-rs/framework/benches):")
+println("  - GET /plaintext")
+println("  - GET /json")
+println("  - GET /db-users")
+println("[Bench] Menjalankan server pada http://127.0.0.1:8080...")
 
 serve("127.0.0.1:8080")
